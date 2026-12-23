@@ -15,4 +15,7 @@ public interface AlbumRepository extends JpaRepository<Album, Long> {
 
     /** Indica si ya existe un álbum con ese nombre, sin distinguir mayúsculas (para evitar duplicados). */
     boolean existsByNombreIgnoreCase(String nombreAlbum);
+
+    /** Igual que el anterior, pero sin contar el álbum indicado (para poder actualizarlo sin cambiar su nombre). */
+    boolean existsByNombreIgnoreCaseAndIdNot(String nombreAlbum, Long id);
 }
