@@ -40,8 +40,9 @@ public interface LaminaRepository extends JpaRepository <Lamina, Long> {
     /**
      * Elimina todas las láminas de un álbum con una sola consulta, sin cargarlas en memoria.
      * No borra sus fotos (no aplica el cascade). Debe llamarse dentro de una transacción.
+     * clearAutomatically hace que Hibernate olvide las láminas leídas antes, porque ya no existen.
      */
-    @Modifying
+    @Modifying(clearAutomatically = true)
     @Query("delete from Lamina l where l.album.id = :albumId")
     void deleteByAlbumId(Long albumId);
 }

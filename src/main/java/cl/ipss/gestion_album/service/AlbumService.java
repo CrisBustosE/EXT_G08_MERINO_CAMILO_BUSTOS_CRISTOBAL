@@ -14,6 +14,7 @@ import cl.ipss.gestion_album.exception.ConflictoException;
 import cl.ipss.gestion_album.exception.RecursoNoEncontradoException;
 import cl.ipss.gestion_album.model.AccionHistorial;
 import cl.ipss.gestion_album.model.Album;
+import cl.ipss.gestion_album.model.Lamina;
 import cl.ipss.gestion_album.model.TipoEntidad;
 import cl.ipss.gestion_album.repository.AlbumRepository;
 import cl.ipss.gestion_album.repository.FotoLaminaRepository;
@@ -106,6 +107,9 @@ public class AlbumService {
         // Los ids se leen antes, porque al borrar las láminas se pierde qué fotos eran del álbum
         List<Long> fotoIds = laminaRepository.findFotoIdsByAlbumId(id);
 
+        // También se registran antes las láminas, mientras todavía se pueden leer sus datos
+        laminaRepository.findByAlbumIdOrderByNumeroAsc(id).forEach(this::registrarLaminaEliminada);
+
         // El orden respeta las claves foráneas: la lámina apunta a su álbum y a su foto
         laminaRepository.deleteByAlbumId(id);
         fotoLaminaRepository.deleteAllByIdInBatch(fotoIds);
@@ -128,6 +132,14 @@ public class AlbumService {
         album.setFechaLanzamiento(request.fechaLanzamiento());
         album.setTipoLaminas(request.tipoLaminas());
         album.setTotalLaminas(request.totalLaminas());
+    }
+
+    /** Registra en el historial una lámina que se elimina junto con su álbum. */
+    private void registrarLaminaEliminada(Lamina lamina) {
+        historialService.registrar(TipoEntidad.LAMINA, lamina.getId(), AccionHistorial.ELIMINAR,
+                "eliminada junto con su álbum; numero: " + lamina.getNumero()
+                        + "; nombre: " + lamina.getNombre()
+                        + "; cantidad: " + lamina.getCantidad());
     }
 
     /** Datos del álbum en una línea, para el historial. */
