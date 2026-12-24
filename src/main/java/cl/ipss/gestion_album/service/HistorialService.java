@@ -1,6 +1,7 @@
 package cl.ipss.gestion_album.service;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Sort;
@@ -39,6 +40,13 @@ public class HistorialService {
         cambio.setAccion(accion);
         cambio.setDetalle(detalle);
         historialRepository.save(cambio);
+    }
+
+    /** Agrega a la lista un campo que cambió, con su valor anterior y el nuevo. Si es igual, no agrega nada. */
+    public void agregarCambio(List<String> cambios, String campo, Object anterior, Object nuevo) {
+        if (!Objects.equals(anterior, nuevo)) {
+            cambios.add(campo + ": " + anterior + " -> " + nuevo);
+        }
     }
 
     /**

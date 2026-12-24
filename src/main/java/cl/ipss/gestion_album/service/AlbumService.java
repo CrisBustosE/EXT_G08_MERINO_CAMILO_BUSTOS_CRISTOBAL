@@ -2,7 +2,6 @@ package cl.ipss.gestion_album.service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -14,6 +13,7 @@ import cl.ipss.gestion_album.exception.ConflictoException;
 import cl.ipss.gestion_album.exception.RecursoNoEncontradoException;
 import cl.ipss.gestion_album.model.AccionHistorial;
 import cl.ipss.gestion_album.model.Album;
+import cl.ipss.gestion_album.model.Lamina;
 import cl.ipss.gestion_album.model.TipoEntidad;
 import cl.ipss.gestion_album.repository.AlbumRepository;
 import cl.ipss.gestion_album.repository.FotoLaminaRepository;
@@ -106,6 +106,9 @@ public class AlbumService {
         // Los ids se leen antes, porque al borrar las láminas se pierde qué fotos eran del álbum
         List<Long> fotoIds = laminaRepository.findFotoIdsByAlbumId(id);
 
+        // También se registran antes las láminas, mientras todavía se pueden leer sus datos
+        laminaRepository.findByAlbumIdOrderByNumeroAsc(id).forEach(this::registrarLaminaEliminada);
+
         // El orden respeta las claves foráneas: la lámina apunta a su álbum y a su foto
         laminaRepository.deleteByAlbumId(id);
         fotoLaminaRepository.deleteAllByIdInBatch(fotoIds);
@@ -130,6 +133,15 @@ public class AlbumService {
         album.setTotalLaminas(request.totalLaminas());
     }
 
+    /** Registra en el historial una lámina que se elimina junto con su álbum. */
+    private void registrarLaminaEliminada(Lamina lamina) {
+        historialService.registrar(TipoEntidad.LAMINA, lamina.getId(), AccionHistorial.ELIMINAR,
+                "eliminada junto con su álbum; albumId: " + lamina.getAlbum().getId()
+                        + "; numero: " + lamina.getNumero()
+                        + "; nombre: " + lamina.getNombre()
+                        + "; cantidad: " + lamina.getCantidad());
+    }
+
     /** Datos del álbum en una línea, para el historial. */
     private String describir(Album album) {
         return "nombre: " + album.getNombre()
@@ -142,18 +154,12 @@ public class AlbumService {
     /** Campos que cambian, con su valor anterior y el nuevo (ej: "totalLaminas: 20 -> 30"). */
     private List<String> compararDatos(Album album, AlbumRequest request) {
         List<String> cambios = new ArrayList<>();
-        agregarCambio(cambios, "nombre", album.getNombre(), request.nombre());
-        agregarCambio(cambios, "imagen", album.getImagen(), request.imagen());
-        agregarCambio(cambios, "fechaLanzamiento", album.getFechaLanzamiento(), request.fechaLanzamiento());
-        agregarCambio(cambios, "tipoLaminas", album.getTipoLaminas(), request.tipoLaminas());
-        agregarCambio(cambios, "totalLaminas", album.getTotalLaminas(), request.totalLaminas());
+        historialService.agregarCambio(cambios, "nombre", album.getNombre(), request.nombre());
+        historialService.agregarCambio(cambios, "imagen", album.getImagen(), request.imagen());
+        historialService.agregarCambio(cambios, "fechaLanzamiento", album.getFechaLanzamiento(), request.fechaLanzamiento());
+        historialService.agregarCambio(cambios, "tipoLaminas", album.getTipoLaminas(), request.tipoLaminas());
+        historialService.agregarCambio(cambios, "totalLaminas", album.getTotalLaminas(), request.totalLaminas());
         return cambios;
-    }
-
-    private void agregarCambio(List<String> cambios, String campo, Object anterior, Object nuevo) {
-        if (!Objects.equals(anterior, nuevo)) {
-            cambios.add(campo + ": " + anterior + " -> " + nuevo);
-        }
     }
 
     private ConflictoException nombreRepetido(String nombre) {
