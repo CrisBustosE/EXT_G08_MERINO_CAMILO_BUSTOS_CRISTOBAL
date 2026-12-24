@@ -2,7 +2,6 @@ package cl.ipss.gestion_album.service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -154,18 +153,12 @@ public class AlbumService {
     /** Campos que cambian, con su valor anterior y el nuevo (ej: "totalLaminas: 20 -> 30"). */
     private List<String> compararDatos(Album album, AlbumRequest request) {
         List<String> cambios = new ArrayList<>();
-        agregarCambio(cambios, "nombre", album.getNombre(), request.nombre());
-        agregarCambio(cambios, "imagen", album.getImagen(), request.imagen());
-        agregarCambio(cambios, "fechaLanzamiento", album.getFechaLanzamiento(), request.fechaLanzamiento());
-        agregarCambio(cambios, "tipoLaminas", album.getTipoLaminas(), request.tipoLaminas());
-        agregarCambio(cambios, "totalLaminas", album.getTotalLaminas(), request.totalLaminas());
+        historialService.agregarCambio(cambios, "nombre", album.getNombre(), request.nombre());
+        historialService.agregarCambio(cambios, "imagen", album.getImagen(), request.imagen());
+        historialService.agregarCambio(cambios, "fechaLanzamiento", album.getFechaLanzamiento(), request.fechaLanzamiento());
+        historialService.agregarCambio(cambios, "tipoLaminas", album.getTipoLaminas(), request.tipoLaminas());
+        historialService.agregarCambio(cambios, "totalLaminas", album.getTotalLaminas(), request.totalLaminas());
         return cambios;
-    }
-
-    private void agregarCambio(List<String> cambios, String campo, Object anterior, Object nuevo) {
-        if (!Objects.equals(anterior, nuevo)) {
-            cambios.add(campo + ": " + anterior + " -> " + nuevo);
-        }
     }
 
     private ConflictoException nombreRepetido(String nombre) {

@@ -3,7 +3,6 @@ package cl.ipss.gestion_album.service;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -203,13 +202,13 @@ public class LaminaService {
     /** Busca el álbum o lanza un 404 si no existe. */
     private Album buscarAlbum(Long albumId){
         return albumRepository.findById(albumId)
-                              .orElseThrow(()-> new RecursoNoEncontradoException("No existe un álbum con id: " + albumId));
+                              .orElseThrow(()-> new RecursoNoEncontradoException("No existe un álbum con id " + albumId));
     }
 
     /** Busca la lámina dentro del álbum o lanza un 404 si no existe o es de otro álbum. */
     private Lamina buscarLamina(Long albumId, Long id){
         return laminaRepository.findByIdAndAlbumId(id, albumId)
-                               .orElseThrow(()-> new RecursoNoEncontradoException("No existe una lámina con id: " + id + " en el álbum con id: " + albumId));
+                               .orElseThrow(()-> new RecursoNoEncontradoException("No existe una lámina con id " + id + " en el álbum " + albumId));
     }
 
     /** Lanza un 400 si el número supera el total de láminas del álbum. */
@@ -244,15 +243,9 @@ public class LaminaService {
     /** Campos que cambian, con su valor anterior y el nuevo (ej: "cantidad: 1 -> 2"). */
     private List<String> compararDatos(Lamina lamina, LaminaRequest datos){
         List<String> cambios = new ArrayList<>();
-        agregarCambio(cambios, "numero", lamina.getNumero(), datos.numero());
-        agregarCambio(cambios, "nombre", lamina.getNombre(), datos.nombre().strip());
-        agregarCambio(cambios, "cantidad", lamina.getCantidad(), datos.cantidad());
+        historialService.agregarCambio(cambios, "numero", lamina.getNumero(), datos.numero());
+        historialService.agregarCambio(cambios, "nombre", lamina.getNombre(), datos.nombre().strip());
+        historialService.agregarCambio(cambios, "cantidad", lamina.getCantidad(), datos.cantidad());
         return cambios;
-    }
-
-    private void agregarCambio(List<String> cambios, String campo, Object anterior, Object nuevo){
-        if (!Objects.equals(anterior, nuevo)){
-            cambios.add(campo + ": " + anterior + " -> " + nuevo);
-        }
     }
 }
