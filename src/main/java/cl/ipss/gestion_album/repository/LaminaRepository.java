@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import cl.ipss.gestion_album.model.Lamina;
@@ -31,6 +33,15 @@ public interface LaminaRepository extends JpaRepository <Lamina, Long> {
     /** Láminas de un álbum con más copias que la cantidad indicada (con 1 entrega las repetidas). */
     List<Lamina> findByAlbumIdAndCantidadGreaterThanOrderByNumeroAsc (Long albumId, Integer cantidad);
 
-    /** Elimina todas las láminas de un álbum. Debe llamarse dentro de una transacción. */
+    /** Ids de las fotos de un álbum, sin cargar las imágenes. */
+    @Query("select l.foto.id from Lamina l where l.album.id = :albumId and l.foto is not null")
+    List<Long> findFotoIdsByAlbumId(Long albumId);
+
+    /**
+     * Elimina todas las láminas de un álbum con una sola consulta, sin cargarlas en memoria.
+     * No borra sus fotos (no aplica el cascade). Debe llamarse dentro de una transacción.
+     */
+    @Modifying
+    @Query("delete from Lamina l where l.album.id = :albumId")
     void deleteByAlbumId(Long albumId);
 }

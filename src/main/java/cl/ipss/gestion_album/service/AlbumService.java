@@ -12,6 +12,7 @@ import cl.ipss.gestion_album.exception.ConflictoException;
 import cl.ipss.gestion_album.exception.RecursoNoEncontradoException;
 import cl.ipss.gestion_album.model.Album;
 import cl.ipss.gestion_album.repository.AlbumRepository;
+import cl.ipss.gestion_album.repository.FotoLaminaRepository;
 import cl.ipss.gestion_album.repository.LaminaRepository;
 
 /**
@@ -23,10 +24,13 @@ public class AlbumService {
 
     private final AlbumRepository albumRepository;
     private final LaminaRepository laminaRepository;
+    private final FotoLaminaRepository fotoLaminaRepository;
 
-    public AlbumService(AlbumRepository albumRepository, LaminaRepository laminaRepository) {
+    public AlbumService(AlbumRepository albumRepository, LaminaRepository laminaRepository,
+                        FotoLaminaRepository fotoLaminaRepository) {
         this.albumRepository = albumRepository;
         this.laminaRepository = laminaRepository;
+        this.fotoLaminaRepository = fotoLaminaRepository;
     }
 
     /** Crea un álbum. Responde 409 si ya existe otro con el mismo nombre. */
@@ -79,13 +83,17 @@ public class AlbumService {
 
     /**
      * Elimina un álbum junto con sus láminas y fotos. Todo ocurre en la misma transacción:
-     * si algo falla, no se borra nada.
+     * si algo falla, no se borra nada. Se borra por consulta para no cargar las imágenes en memoria.
      */
     @Transactional
     public void eliminar(Long id) {
         Album album = buscarAlbum(id);
-        // Primero las láminas, porque su clave foránea apunta al álbum
+        // Los ids se leen antes, porque al borrar las láminas se pierde qué fotos eran del álbum
+        List<Long> fotoIds = laminaRepository.findFotoIdsByAlbumId(id);
+
+        // El orden respeta las claves foráneas: la lámina apunta a su álbum y a su foto
         laminaRepository.deleteByAlbumId(id);
+        fotoLaminaRepository.deleteAllByIdInBatch(fotoIds);
         albumRepository.delete(album);
     }
 
