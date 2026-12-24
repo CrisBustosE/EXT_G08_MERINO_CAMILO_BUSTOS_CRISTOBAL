@@ -32,12 +32,12 @@ public class FotoLamina extends Auditable {
 
     // Bytes de la imagen. @Lob la guarda como binario grande; length permite hasta 5 MB,
     // el mismo límite de spring.servlet.multipart.max-file-size.
-    @NotNull(message = "El contenido de la foto es obligatorio.")
+    @NotNull(message = "El contenido de la foto es obligatorio")
     @Lob
     @Column(nullable = false, length = 5 * 1024 * 1024)
     private byte[] contenido;
 
-    @NotBlank(message = "El tipo de contenido es obligatorio.")
+    @NotBlank(message = "El tipo de contenido es obligatorio")
     @Column(name = "tipo_contenido", nullable = false, length = 50)
     private String tipoContenido; // image/jpeg o image/png
 }

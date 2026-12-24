@@ -105,7 +105,7 @@ public class LaminaService {
             validarRango(album, datos.numero());
             // add devuelve false si el número ya venía en la lista
             if (!numerosDelLote.add(datos.numero())){
-                throw new ConflictoException("La lista repite el número: " + datos.numero() + ".");
+                throw new ConflictoException("La lista repite el número: " + datos.numero());
             }
             validarNumeroLibre(albumId, datos.numero());
 
@@ -194,14 +194,14 @@ public class LaminaService {
     /** Lanza un 400 si el número supera el total de láminas del álbum. */
     private void validarRango(Album album, Integer numero){
         if (numero > album.getTotalLaminas()){
-            throw new DatosInvalidosException("El número de lámina debe estar entre 1 y " + album.getTotalLaminas() + ".");
+            throw new DatosInvalidosException("El número de lámina debe estar entre 1 y " + album.getTotalLaminas());
         }
     }
 
     /** Lanza un 409 si el álbum ya tiene una lámina con ese número. */
     private void validarNumeroLibre(Long albumId, Integer numero){
         if (laminaRepository.existsByAlbumIdAndNumero(albumId, numero)){
-            throw new ConflictoException("El álbum ya tiene una lámina con el número " + numero + ".");
+            throw new ConflictoException("El álbum ya tiene una lámina con el número " + numero);
         }
     }
 

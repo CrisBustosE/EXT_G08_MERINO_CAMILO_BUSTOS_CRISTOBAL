@@ -40,19 +40,19 @@ public class Lamina extends Auditable {
     private Long id;
 
     // Posición de la lámina dentro del álbum (desde 1).
-    @NotNull (message = "El número es obligatorio.")
-    @Min(value = 1, message = "El número debe ser mayor a 0.")
+    @NotNull (message = "El número es obligatorio")
+    @Min(value = 1, message = "El número debe ser mayor a 0")
     @Column(nullable = false)
     private Integer numero;
 
-    @NotBlank(message = "El nombre de la lámina es obligatorio.")
-    @Size(max = 100, message = "El nombre no puede superar 100 caracteres.")
+    @NotBlank(message = "El nombre de la lámina es obligatorio")
+    @Size(max = 100, message = "El nombre no puede superar 100 caracteres")
     @Column(nullable = false, length = 100)
     private String nombre;
 
     // Copias que se tienen: 0 = faltante, 1 = en el álbum, más de 1 = repetida (cantidad - 1).
-    @NotNull(message = "La cantidad es obligatoria.")
-    @Min(value = 0, message = "La cantidad no puede ser negativa.")
+    @NotNull(message = "La cantidad es obligatoria")
+    @Min(value = 0, message = "La cantidad no puede ser negativa")
     @Column(nullable = false)
     private Integer cantidad;
 
