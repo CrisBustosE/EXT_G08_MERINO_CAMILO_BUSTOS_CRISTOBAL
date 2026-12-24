@@ -196,7 +196,7 @@ public class ManejadorGlobalErrores {
     public ResponseEntity<ErrorRespuesta> manejarErrorGeneral(Exception ex, HttpServletRequest request) {
         log.error("Error inesperado", ex);
         return construir(HttpStatus.INTERNAL_SERVER_ERROR,
-                "Ocurrió un error interno. Intente nuevamente.", request, Map.of());
+                "Ocurrió un error interno. Intente nuevamente", request, Map.of());
     }
 
     // ---------- Método auxiliar ----------
