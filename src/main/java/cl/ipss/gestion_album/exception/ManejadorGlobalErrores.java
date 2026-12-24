@@ -3,6 +3,8 @@ package cl.ipss.gestion_album.exception;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.exc.InputCoercionException;
 import tools.jackson.databind.exc.MismatchedInputException;
 
 import org.slf4j.Logger;
@@ -109,18 +111,21 @@ public class ManejadorGlobalErrores {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorRespuesta> manejarJsonInvalido(HttpMessageNotReadableException ex,
                                                               HttpServletRequest request) {
+        // El número es más grande de lo que permite un entero (ej: 99999999999)
+        if (ex.getCause() instanceof InputCoercionException causa) {
+            String campo = ultimoCampo(causa);
+            if (campo != null) {
+                String mensaje = "El campo '" + campo + "' tiene un número demasiado grande";
+                return construir(HttpStatus.BAD_REQUEST, mensaje, request, Map.of(campo, mensaje));
+            }
+        }
         if (ex.getCause() instanceof MismatchedInputException causa) {
-            // Último campo con nombre en la ruta del error (sirve también para listas)
-            String campo = causa.getPath().stream()
-                    .map(ref -> ref.getPropertyName())
-                    .filter(Objects::nonNull)
-                    .reduce((anterior, actual) -> actual)
-                    .orElse(null);
+            String campo = ultimoCampo(causa);
             Class<?> tipo = causa.getTargetType();
 
             if (campo != null && tipo != null) {
                 String esperado = "tiene un formato inválido";
-                if (Number.class.isAssignableFrom(tipo)) esperado = "solo acepta números";
+                if (Number.class.isAssignableFrom(tipo)) esperado = "solo acepta números enteros";
                 else if (tipo == LocalDate.class) esperado = "debe tener el formato AAAA-MM-DD";
                 else if (tipo.isEnum()) esperado = "solo acepta: " + Arrays.toString(tipo.getEnumConstants());
 
@@ -172,7 +177,7 @@ public class ManejadorGlobalErrores {
     public ResponseEntity<ErrorRespuesta> manejarArchivoMuyGrande(MaxUploadSizeExceededException ex,
                                                                   HttpServletRequest request) {
         return construir(HttpStatus.CONTENT_TOO_LARGE,
-                "La foto supera el tamaño máximo permitido", request, Map.of());
+                "La foto debe ser JPG o PNG de hasta 5 MB", request, Map.of());
     }
 
     /** 400: falta una parte obligatoria en una solicitud multipart. */
@@ -180,7 +185,7 @@ public class ManejadorGlobalErrores {
     public ResponseEntity<ErrorRespuesta> manejarParteFaltante(MissingServletRequestPartException ex,
                                                                HttpServletRequest request) {
         return construir(HttpStatus.BAD_REQUEST,
-                "Falta la parte obligatoria '" + ex.getRequestPartName() + "'", request, Map.of());
+                "Falta adjuntar el archivo en el campo '" + ex.getRequestPartName() + "'", request, Map.of());
     }
 
     /** 415: el Content-Type no es el que espera el endpoint. */
@@ -199,7 +204,16 @@ public class ManejadorGlobalErrores {
                 "Ocurrió un error interno. Intente nuevamente.", request, Map.of());
     }
 
-    // ---------- Método auxiliar ----------
+    // ---------- Métodos auxiliares ----------
+
+    /** Último campo con nombre en la ruta del error (sirve también para listas). Null si no hay. */
+    private String ultimoCampo(JacksonException causa) {
+        return causa.getPath().stream()
+                .map(ref -> ref.getPropertyName())
+                .filter(Objects::nonNull)
+                .reduce((anterior, actual) -> actual)
+                .orElse(null);
+    }
 
     /** Arma la respuesta de error con el formato de ErrorRespuesta (evita repetir código). */
     private ResponseEntity<ErrorRespuesta> construir(HttpStatus estado, String mensaje,

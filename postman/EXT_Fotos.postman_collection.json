@@ -1,0 +1,556 @@
+{
+  "info": {
+    "name": "EXT Gestión de Álbumes - Fotos",
+    "description": "Pruebas de la foto opcional de una lámina. Requiere los endpoints de álbumes y de láminas. En F-04, F-06, F-08, F-09 y F-11 hay que elegir el archivo indicado de la carpeta postman/archivos (lamina.png, lamina.jpg, foto-falsa.jpg, foto-pesada.png y lamina.png). Después, ejecutar en orden con Run collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "F-01 Crear álbum de prueba",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"albumId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Prueba Postman Fotos\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 20\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "F-02 Crear lámina de prueba",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"laminaId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}",
+            "laminas"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": 1,\n  \"nombre\": \"Lámina con foto\",\n  \"cantidad\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "F-03 Consultar foto de una lámina que no tiene",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"El mensaje indica que no tiene foto\", function () { pm.expect(pm.response.json().mensaje).to.include(\"no tiene foto\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaId}}/foto",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}",
+            "laminas",
+            "{{laminaId}}",
+            "foto"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "F-04 Subir foto PNG",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaId}}/foto",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}",
+            "laminas",
+            "{{laminaId}}",
+            "foto"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "foto",
+              "type": "file",
+              "src": "archivos/lamina.png"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "F-05 Ver la foto PNG",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Content-Type es image/png\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"image/png\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaId}}/foto",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}",
+            "laminas",
+            "{{laminaId}}",
+            "foto"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "F-06 Reemplazar por una foto JPG",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaId}}/foto",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}",
+            "laminas",
+            "{{laminaId}}",
+            "foto"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "foto",
+              "type": "file",
+              "src": "archivos/lamina.jpg"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "F-07 Ver la foto JPG",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Content-Type es image/jpeg\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"image/jpeg\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaId}}/foto",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}",
+            "laminas",
+            "{{laminaId}}",
+            "foto"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "F-08 Archivo que no es imagen",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"La foto debe ser JPG o PNG de hasta 5 MB\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaId}}/foto",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}",
+            "laminas",
+            "{{laminaId}}",
+            "foto"
+          ]
+        },
+        "description": "Es un archivo de texto renombrado a .jpg.",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "foto",
+              "type": "file",
+              "src": "archivos/foto-falsa.jpg"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "F-09 Foto de más de 5 MB",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 413\", function () { pm.response.to.have.status(413); });",
+              "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"La foto debe ser JPG o PNG de hasta 5 MB\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaId}}/foto",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}",
+            "laminas",
+            "{{laminaId}}",
+            "foto"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "foto",
+              "type": "file",
+              "src": "archivos/foto-pesada.png"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "F-10 Falta adjuntar la foto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"Falta adjuntar el archivo en el campo 'foto'\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaId}}/foto",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}",
+            "laminas",
+            "{{laminaId}}",
+            "foto"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "otro",
+              "type": "text",
+              "value": "x"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "F-11 Lámina inexistente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"El mensaje indica la lámina inexistente\", function () { pm.expect(pm.response.json().mensaje).to.include(\"No existe una lámina con id 999999\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/999999/foto",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}",
+            "laminas",
+            "999999",
+            "foto"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "foto",
+              "type": "file",
+              "src": "archivos/lamina.png"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "F-12 Letras en el id de la URL",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El parámetro 'id' solo acepta números\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/abc/foto",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}",
+            "laminas",
+            "abc",
+            "foto"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "F-13 Eliminar el álbum con su lámina y su foto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "albumId",
+      "value": ""
+    },
+    {
+      "key": "laminaId",
+      "value": ""
+    }
+  ]
+}

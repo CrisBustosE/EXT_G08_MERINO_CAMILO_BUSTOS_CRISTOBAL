@@ -367,7 +367,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
-                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El campo 'totalLaminas' solo acepta números\"); });"
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El campo 'totalLaminas' solo acepta números enteros\"); });"
                 ]
               }
             }
@@ -413,7 +413,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
-                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El campo 'totalLaminas' solo acepta números\"); });"
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El campo 'totalLaminas' solo acepta números enteros\"); });"
                 ]
               }
             }
