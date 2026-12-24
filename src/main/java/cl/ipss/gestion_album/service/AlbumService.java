@@ -136,7 +136,8 @@ public class AlbumService {
     /** Registra en el historial una lámina que se elimina junto con su álbum. */
     private void registrarLaminaEliminada(Lamina lamina) {
         historialService.registrar(TipoEntidad.LAMINA, lamina.getId(), AccionHistorial.ELIMINAR,
-                "eliminada junto con su álbum; numero: " + lamina.getNumero()
+                "eliminada junto con su álbum; albumId: " + lamina.getAlbum().getId()
+                        + "; numero: " + lamina.getNumero()
                         + "; nombre: " + lamina.getNombre()
                         + "; cantidad: " + lamina.getCantidad());
     }
