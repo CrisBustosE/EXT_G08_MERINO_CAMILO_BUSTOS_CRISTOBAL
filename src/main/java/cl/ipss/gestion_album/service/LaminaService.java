@@ -1,7 +1,9 @@
 package cl.ipss.gestion_album.service;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -16,8 +18,10 @@ import cl.ipss.gestion_album.dto.RepetidasResponse;
 import cl.ipss.gestion_album.exception.ConflictoException;
 import cl.ipss.gestion_album.exception.DatosInvalidosException;
 import cl.ipss.gestion_album.exception.RecursoNoEncontradoException;
+import cl.ipss.gestion_album.model.AccionHistorial;
 import cl.ipss.gestion_album.model.Album;
 import cl.ipss.gestion_album.model.Lamina;
+import cl.ipss.gestion_album.model.TipoEntidad;
 import cl.ipss.gestion_album.repository.AlbumRepository;
 import cl.ipss.gestion_album.repository.LaminaRepository;
 
@@ -30,10 +34,13 @@ public class LaminaService {
 
     private final LaminaRepository laminaRepository;
     private final AlbumRepository albumRepository;
+    private final HistorialService historialService;
 
-    public LaminaService(LaminaRepository laminaRepository, AlbumRepository albumRepository){
+    public LaminaService(LaminaRepository laminaRepository, AlbumRepository albumRepository,
+                         HistorialService historialService){
         this.laminaRepository = laminaRepository;
         this.albumRepository = albumRepository;
+        this.historialService = historialService;
     }
 
     /**
@@ -49,7 +56,9 @@ public class LaminaService {
         Lamina lamina = new Lamina();
         lamina.setAlbum(album);
         copiarDatos(datos,lamina);
-        return LaminaResponse.desde(laminaRepository.save(lamina));
+        laminaRepository.save(lamina);
+        historialService.registrar(TipoEntidad.LAMINA, lamina.getId(), AccionHistorial.CREAR, describir(lamina));
+        return LaminaResponse.desde(lamina);
     }
 
     /** Lista las láminas de un álbum, ordenadas por número. */
@@ -80,16 +89,25 @@ public class LaminaService {
         if (!lamina.getNumero().equals(datos.numero())){
             validarNumeroLibre(albumId,datos.numero());
         }
+        // Se comparan antes de copiar, porque después se pierden los valores anteriores
+        List<String> cambios = compararDatos(lamina, datos);
         copiarDatos(datos,lamina);
         // saveAndflush: así la respuesta ya trae la nueva fecha de modificación.
-        return LaminaResponse.desde(laminaRepository.saveAndFlush(lamina));
+        laminaRepository.saveAndFlush(lamina);
+
+        if (!cambios.isEmpty()){
+            historialService.registrar(TipoEntidad.LAMINA, id, AccionHistorial.MODIFICAR, String.join("; ", cambios));
+        }
+        return LaminaResponse.desde(lamina);
     }
 
     /** Elimina una lámina del álbum junto con su foto, si tiene. */
     @Transactional
     public void eliminar (Long albumId, Long id){
         buscarAlbum(albumId);
-        laminaRepository.delete(buscarLamina(albumId, id));
+        Lamina lamina = buscarLamina(albumId, id);
+        laminaRepository.delete(lamina);
+        historialService.registrar(TipoEntidad.LAMINA, id, AccionHistorial.ELIMINAR, describir(lamina));
     }
 
     /**
@@ -115,9 +133,12 @@ public class LaminaService {
             return lamina;
         }).toList();
 
-        return laminaRepository.saveAll(nuevas).stream()
-                               .map(LaminaResponse::desde)
-                                .toList();
+        List<Lamina> guardadas = laminaRepository.saveAll(nuevas);
+        guardadas.forEach(lamina -> historialService.registrar(
+                TipoEntidad.LAMINA, lamina.getId(), AccionHistorial.CREAR, describir(lamina)));
+        return guardadas.stream()
+                        .map(LaminaResponse::desde)
+                        .toList();
     }
     /**
      * Calcula qué láminas faltan para completar el álbum. Una lámina falta si su número
@@ -210,5 +231,28 @@ public class LaminaService {
         lamina.setNumero(datos.numero());
         lamina.setNombre(datos.nombre().strip());
         lamina.setCantidad(datos.cantidad());
+    }
+
+    /** Datos de la lámina en una línea, para el historial. */
+    private String describir(Lamina lamina){
+        return "albumId: " + lamina.getAlbum().getId()
+                + "; numero: " + lamina.getNumero()
+                + "; nombre: " + lamina.getNombre()
+                + "; cantidad: " + lamina.getCantidad();
+    }
+
+    /** Campos que cambian, con su valor anterior y el nuevo (ej: "cantidad: 1 -> 2"). */
+    private List<String> compararDatos(Lamina lamina, LaminaRequest datos){
+        List<String> cambios = new ArrayList<>();
+        agregarCambio(cambios, "numero", lamina.getNumero(), datos.numero());
+        agregarCambio(cambios, "nombre", lamina.getNombre(), datos.nombre().strip());
+        agregarCambio(cambios, "cantidad", lamina.getCantidad(), datos.cantidad());
+        return cambios;
+    }
+
+    private void agregarCambio(List<String> cambios, String campo, Object anterior, Object nuevo){
+        if (!Objects.equals(anterior, nuevo)){
+            cambios.add(campo + ": " + anterior + " -> " + nuevo);
+        }
     }
 }
