@@ -172,7 +172,7 @@ public class ManejadorGlobalErrores {
     public ResponseEntity<ErrorRespuesta> manejarArchivoMuyGrande(MaxUploadSizeExceededException ex,
                                                                   HttpServletRequest request) {
         return construir(HttpStatus.CONTENT_TOO_LARGE,
-                "La foto supera el tamaño máximo permitido", request, Map.of());
+                "La foto debe ser JPG o PNG de hasta 5 MB", request, Map.of());
     }
 
     /** 400: falta una parte obligatoria en una solicitud multipart. */
@@ -180,7 +180,7 @@ public class ManejadorGlobalErrores {
     public ResponseEntity<ErrorRespuesta> manejarParteFaltante(MissingServletRequestPartException ex,
                                                                HttpServletRequest request) {
         return construir(HttpStatus.BAD_REQUEST,
-                "Falta la parte obligatoria '" + ex.getRequestPartName() + "'", request, Map.of());
+                "Falta adjuntar el archivo en el campo '" + ex.getRequestPartName() + "'", request, Map.of());
     }
 
     /** 415: el Content-Type no es el que espera el endpoint. */
