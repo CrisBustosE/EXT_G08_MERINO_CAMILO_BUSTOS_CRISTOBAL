@@ -1,0 +1,1297 @@
+{
+  "info": {
+    "name": "EXT Gestión de Álbumes - Álbumes",
+    "description": "Pruebas del CRUD de álbumes y de sus validaciones. Con la aplicación en http://localhost:8080, ejecutar en orden con Run collection. La colección elimina lo que crea, por lo que se puede repetir.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Casos exitosos",
+      "item": [
+        {
+          "name": "A-01 Crear álbum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Header Location apunta al álbum creado\", function () { pm.expect(pm.response.headers.get(\"Location\")).to.match(new RegExp(\"/api/albumes/\" + pm.response.json().id + \"$\")); });",
+                  "pm.test(\"El nombre queda sin espacios sobrantes\", function () { pm.expect(pm.response.json().nombre).to.eql(\"Prueba Postman A\"); });",
+                  "pm.test(\"Incluye las fechas de auditoría\", function () { var j = pm.response.json(); pm.expect(j.creadoEn).to.be.a(\"string\"); pm.expect(j.modificadoEn).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"albumId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "Guarda el id creado en la variable albumId.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"  Prueba Postman A  \",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-02 Crear segundo álbum sin imagen (opcional)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"La imagen es null\", function () { pm.expect(pm.response.json().imagen).to.eql(null); });",
+                  "pm.collectionVariables.set(\"albumId2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba Postman B\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-03 Listar álbumes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La lista incluye el álbum creado\", function () { var ids = pm.response.json().map(function (a) { return a.id; }); pm.expect(ids).to.include(pm.collectionVariables.get(\"albumId\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "A-04 Consultar álbum por id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Es el álbum creado\", function () { pm.expect(pm.response.json().nombre).to.eql(\"Prueba Postman A\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "A-05 Actualizar álbum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Cambia el total\", function () { pm.expect(pm.response.json().totalLaminas).to.eql(30); });",
+                  "pm.test(\"modificadoEn es posterior a creadoEn\", function () { var j = pm.response.json(); pm.expect(j.modificadoEn > j.creadoEn).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}"
+              ]
+            },
+            "description": "Mantiene el mismo nombre: no debe contarse como repetido.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba Postman A\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Validaciones y errores",
+      "item": [
+        {
+          "name": "A-06 Nombre omitido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El detalle de nombre indica qué corregir\", function () { pm.expect(pm.response.json().detalles.nombre).to.eql(\"El nombre es obligatorio\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-07 Nombre con solo espacios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El detalle de nombre indica qué corregir\", function () { pm.expect(pm.response.json().detalles.nombre).to.eql(\"El nombre es obligatorio\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"   \",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-08 Cuerpo vacío: informa todos los campos obligatorios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Informa los 4 campos obligatorios\", function () { pm.expect(pm.response.json().detalles).to.have.all.keys(\"nombre\", \"fechaLanzamiento\", \"tipoLaminas\", \"totalLaminas\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-09 Letras en un número",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El campo 'totalLaminas' solo acepta números\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba inválida\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": \"veinte\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-10 Número decimal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El campo 'totalLaminas' solo acepta números\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba inválida\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 1.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-11 Total en cero",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El detalle de totalLaminas indica qué corregir\", function () { pm.expect(pm.response.json().detalles.totalLaminas).to.eql(\"El total de láminas debe ser mayor o igual a 1\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba inválida\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-12 Total negativo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El detalle de totalLaminas indica qué corregir\", function () { pm.expect(pm.response.json().detalles.totalLaminas).to.eql(\"El total de láminas debe ser mayor o igual a 1\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba inválida\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": -5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-13 Total sobre el máximo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El detalle de totalLaminas indica qué corregir\", function () { pm.expect(pm.response.json().detalles.totalLaminas).to.eql(\"El total de láminas debe ser menor o igual a 1000\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba inválida\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 1001\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-14 Fecha en otro formato",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El campo 'fechaLanzamiento' debe tener el formato AAAA-MM-DD\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba inválida\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"01-06-2026\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-15 Fecha inexistente (30 de febrero)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El campo 'fechaLanzamiento' debe tener el formato AAAA-MM-DD\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba inválida\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-02-30\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-16 Fecha escrita como número",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El campo 'fechaLanzamiento' debe tener el formato AAAA-MM-DD\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba inválida\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": 20260601,\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-17 Tipo de lámina inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El campo 'tipoLaminas' solo acepta: [AUTOADHESIVA, CARTA, HOLOGRAFICA]\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba inválida\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"METALICA\",\n  \"totalLaminas\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-18 Tipo de lámina como número",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El campo 'tipoLaminas' solo acepta: [AUTOADHESIVA, CARTA, HOLOGRAFICA]\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba inválida\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": 1,\n  \"totalLaminas\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-19 Imagen que no es URL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El detalle de imagen indica qué corregir\", function () { pm.expect(pm.response.json().detalles.imagen).to.eql(\"La imagen debe ser una URL que comience con http:// o https://\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba inválida\",\n  \"imagen\": \"foto.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-20 JSON mal escrito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El cuerpo de la solicitud no es un JSON válido\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"Prueba inválida\",",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-21 Letras en el id de la URL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El parámetro 'id' solo acepta números\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "abc"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "A-22 Nombre repetido, sin distinguir mayúsculas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"Ya existe un álbum con el nombre 'PRUEBA POSTMAN A'\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"PRUEBA POSTMAN A\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-23 Actualizar con el nombre de otro álbum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"Ya existe un álbum con el nombre 'Prueba Postman B'\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba Postman B\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-24 Consultar álbum inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"No existe un álbum con id 999999\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "999999"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "A-25 Actualizar álbum inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"No existe un álbum con id 999999\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "999999"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba inválida\",\n  \"imagen\": \"https://example.com/a.jpg\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A-26 Eliminar álbum inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"No existe un álbum con id 999999\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "999999"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "A-27 Método no permitido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 405\", function () { pm.response.to.have.status(405); });",
+                  "pm.test(\"El mensaje indica qué corregir\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"El método PATCH no está permitido en esta ruta\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Eliminación",
+      "item": [
+        {
+          "name": "A-28 Eliminar álbum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Respuesta sin cuerpo\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "A-29 El álbum eliminado ya no existe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "A-30 Eliminar segundo álbum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado es 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId2}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "albumId",
+      "value": ""
+    },
+    {
+      "key": "albumId2",
+      "value": ""
+    }
+  ]
+}

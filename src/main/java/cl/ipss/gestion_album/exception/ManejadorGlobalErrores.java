@@ -136,8 +136,12 @@ public class ManejadorGlobalErrores {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorRespuesta> manejarTipoIncorrecto(MethodArgumentTypeMismatchException ex,
                                                                 HttpServletRequest request) {
+        Class<?> tipo = ex.getRequiredType();
+        String esperado = (tipo != null && Number.class.isAssignableFrom(tipo))
+                ? "solo acepta números"
+                : "tiene un valor inválido";
         return construir(HttpStatus.BAD_REQUEST,
-                "El parámetro '" + ex.getName() + "' tiene un valor inválido", request, Map.of());
+                "El parámetro '" + ex.getName() + "' " + esperado, request, Map.of());
     }
 
     /** 400: falta un parámetro obligatorio en la URL (ej: ?fecha=...). */
