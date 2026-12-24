@@ -1,0 +1,601 @@
+{
+  "info": {
+    "name": "EXT Láminas",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "albumLaminasId",
+      "value": ""
+    },
+    {
+      "key": "laminaId",
+      "value": ""
+    },
+    {
+      "key": "sufijo",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Casos exitosos",
+      "item": [
+        {
+          "name": "L-00 Crear álbum de prueba",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/albumes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba láminas {{sufijo}}\",\n  \"fechaLanzamiento\": \"2026-06-11\",\n  \"tipoLaminas\": \"AUTOADHESIVA\",\n  \"totalLaminas\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('albumLaminasId', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('sufijo', Date.now());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-01 Crear lámina",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": 1,\n  \"nombre\": \"Escudo\",\n  \"cantidad\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('laminaId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-02 Cargar lista",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas/lote",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laminas\": [\n    {\n      \"numero\": 2,\n      \"nombre\": \"Estadio\",\n      \"cantidad\": 3\n    },\n    {\n      \"numero\": 3,\n      \"nombre\": \"Mascota\",\n      \"cantidad\": 0\n    },\n    {\n      \"numero\": 4,\n      \"nombre\": \"Trofeo\",\n      \"cantidad\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Crea 3', () => pm.expect(pm.response.json()).to.have.lengthOf(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-03 Listar láminas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Son 4', () => pm.expect(pm.response.json()).to.have.lengthOf(4));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-04 Ver una lámina",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas/{{laminaId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-05 Actualizar lámina",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas/{{laminaId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": 1,\n  \"nombre\": \"Escudo\",\n  \"cantidad\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Cantidad 2', () => pm.expect(pm.response.json().cantidad).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-06 Faltantes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas/faltantes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Faltan 7', () => pm.expect(pm.response.json().totalFaltantes).to.eql(7));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-07 Repetidas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas/repetidas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Sobran 4', () => pm.expect(pm.response.json().totalRepetidas).to.eql(4));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Validaciones y errores",
+      "item": [
+        {
+          "name": "L-08 Número repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": 1,\n  \"nombre\": \"Escudo\",\n  \"cantidad\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensaje esperado', () => pm.expect(pm.response.text()).to.include('ya tiene una lámina'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-09 Número fuera de rango",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": 99,\n  \"nombre\": \"Escudo\",\n  \"cantidad\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje esperado', () => pm.expect(pm.response.text()).to.include('entre 1 y 10'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-10 Letras en número",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"numero\": \"abc\", \"nombre\": \"X\", \"cantidad\": 1 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje esperado', () => pm.expect(pm.response.text()).to.include('solo acepta números'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-11 Campos vacíos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nombre\": \"\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje esperado', () => pm.expect(pm.response.text()).to.include('obligatori'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-12 Cantidad negativa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": 5,\n  \"nombre\": \"X\",\n  \"cantidad\": -1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje esperado', () => pm.expect(pm.response.text()).to.include('negativa'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-13 Lista vacía",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas/lote",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laminas\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje esperado', () => pm.expect(pm.response.text()).to.include('al menos una'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-14 Lista con número repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas/lote",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laminas\": [\n    {\n      \"numero\": 6,\n      \"nombre\": \"A\",\n      \"cantidad\": 1\n    },\n    {\n      \"numero\": 6,\n      \"nombre\": \"B\",\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensaje esperado', () => pm.expect(pm.response.text()).to.include('repite el número'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-15 Lote es todo o nada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Siguen 4', () => pm.expect(pm.response.json()).to.have.lengthOf(4));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-16 Lámina inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas/999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensaje esperado', () => pm.expect(pm.response.text()).to.include('No existe una lámina'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-17 Álbum inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/albumes/999999/laminas/faltantes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensaje esperado', () => pm.expect(pm.response.text()).to.include('No existe un álbum'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Eliminación",
+      "item": [
+        {
+          "name": "L-18 Eliminar lámina",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}/laminas/{{laminaId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L-19 Eliminar álbum de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/albumes/{{albumLaminasId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import cl.ipss.gestion_album.dto.FaltantesResponse;
 import cl.ipss.gestion_album.dto.LaminaLoteRequest;
@@ -41,7 +42,10 @@ public class LaminaController {
     public ResponseEntity<LaminaResponse> crear(@PathVariable Long albumId, 
                                     @Valid @RequestBody LaminaRequest datos) {
         LaminaResponse creada = laminaService.crear(albumId, datos);
-        URI ubicacion = URI.create("/api/albumes/" + albumId + "/laminas/" + creada.id());
+        URI ubicacion = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(creada.id())
+                .toUri();
         return ResponseEntity.created(ubicacion).body(creada);
     }
     /** POST .../laminas/lote: carga una lista de láminas (todo o nada) y responde 201. */
