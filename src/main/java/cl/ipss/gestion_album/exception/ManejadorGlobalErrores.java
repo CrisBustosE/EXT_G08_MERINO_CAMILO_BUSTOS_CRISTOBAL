@@ -142,9 +142,9 @@ public class ManejadorGlobalErrores {
     public ResponseEntity<ErrorRespuesta> manejarTipoIncorrecto(MethodArgumentTypeMismatchException ex,
                                                                 HttpServletRequest request) {
         Class<?> tipo = ex.getRequiredType();
-        String esperado = (tipo != null && Number.class.isAssignableFrom(tipo))
-                ? "solo acepta números"
-                : "tiene un valor inválido";
+        String esperado = "tiene un valor inválido";
+        if (tipo != null && Number.class.isAssignableFrom(tipo)) esperado = "solo acepta números";
+        else if (tipo != null && tipo.isEnum()) esperado = "solo acepta: " + Arrays.toString(tipo.getEnumConstants());
         return construir(HttpStatus.BAD_REQUEST,
                 "El parámetro '" + ex.getName() + "' " + esperado, request, Map.of());
     }
