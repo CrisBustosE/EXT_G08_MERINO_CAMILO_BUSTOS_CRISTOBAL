@@ -1,6 +1,8 @@
 package cl.ipss.gestion_album.service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -10,7 +12,9 @@ import cl.ipss.gestion_album.dto.AlbumRequest;
 import cl.ipss.gestion_album.dto.AlbumResponse;
 import cl.ipss.gestion_album.exception.ConflictoException;
 import cl.ipss.gestion_album.exception.RecursoNoEncontradoException;
+import cl.ipss.gestion_album.model.AccionHistorial;
 import cl.ipss.gestion_album.model.Album;
+import cl.ipss.gestion_album.model.TipoEntidad;
 import cl.ipss.gestion_album.repository.AlbumRepository;
 import cl.ipss.gestion_album.repository.FotoLaminaRepository;
 import cl.ipss.gestion_album.repository.LaminaRepository;
@@ -25,12 +29,14 @@ public class AlbumService {
     private final AlbumRepository albumRepository;
     private final LaminaRepository laminaRepository;
     private final FotoLaminaRepository fotoLaminaRepository;
+    private final HistorialService historialService;
 
     public AlbumService(AlbumRepository albumRepository, LaminaRepository laminaRepository,
-                        FotoLaminaRepository fotoLaminaRepository) {
+                        FotoLaminaRepository fotoLaminaRepository, HistorialService historialService) {
         this.albumRepository = albumRepository;
         this.laminaRepository = laminaRepository;
         this.fotoLaminaRepository = fotoLaminaRepository;
+        this.historialService = historialService;
     }
 
     /** Crea un álbum. Responde 409 si ya existe otro con el mismo nombre. */
@@ -42,7 +48,9 @@ public class AlbumService {
 
         Album album = new Album();
         copiarDatos(request, album);
-        return AlbumResponse.desde(albumRepository.save(album));
+        albumRepository.save(album);
+        historialService.registrar(TipoEntidad.ALBUM, album.getId(), AccionHistorial.CREAR, describir(album));
+        return AlbumResponse.desde(album);
     }
 
     /** Lista todos los álbumes, ordenados por id. */
@@ -76,9 +84,16 @@ public class AlbumService {
                     + ": el álbum tiene láminas registradas con un número mayor");
         }
 
+        // Se comparan antes de copiar, porque después se pierden los valores anteriores
+        List<String> cambios = compararDatos(album, request);
         copiarDatos(request, album);
         // saveAndFlush ejecuta el UPDATE de inmediato, así la respuesta trae el modificadoEn nuevo
-        return AlbumResponse.desde(albumRepository.saveAndFlush(album));
+        albumRepository.saveAndFlush(album);
+
+        if (!cambios.isEmpty()) {
+            historialService.registrar(TipoEntidad.ALBUM, id, AccionHistorial.MODIFICAR, String.join("; ", cambios));
+        }
+        return AlbumResponse.desde(album);
     }
 
     /**
@@ -95,6 +110,7 @@ public class AlbumService {
         laminaRepository.deleteByAlbumId(id);
         fotoLaminaRepository.deleteAllByIdInBatch(fotoIds);
         albumRepository.delete(album);
+        historialService.registrar(TipoEntidad.ALBUM, id, AccionHistorial.ELIMINAR, describir(album));
     }
 
     // ---------- Métodos auxiliares ----------
@@ -112,6 +128,32 @@ public class AlbumService {
         album.setFechaLanzamiento(request.fechaLanzamiento());
         album.setTipoLaminas(request.tipoLaminas());
         album.setTotalLaminas(request.totalLaminas());
+    }
+
+    /** Datos del álbum en una línea, para el historial. */
+    private String describir(Album album) {
+        return "nombre: " + album.getNombre()
+                + "; imagen: " + album.getImagen()
+                + "; fechaLanzamiento: " + album.getFechaLanzamiento()
+                + "; tipoLaminas: " + album.getTipoLaminas()
+                + "; totalLaminas: " + album.getTotalLaminas();
+    }
+
+    /** Campos que cambian, con su valor anterior y el nuevo (ej: "totalLaminas: 20 -> 30"). */
+    private List<String> compararDatos(Album album, AlbumRequest request) {
+        List<String> cambios = new ArrayList<>();
+        agregarCambio(cambios, "nombre", album.getNombre(), request.nombre());
+        agregarCambio(cambios, "imagen", album.getImagen(), request.imagen());
+        agregarCambio(cambios, "fechaLanzamiento", album.getFechaLanzamiento(), request.fechaLanzamiento());
+        agregarCambio(cambios, "tipoLaminas", album.getTipoLaminas(), request.tipoLaminas());
+        agregarCambio(cambios, "totalLaminas", album.getTotalLaminas(), request.totalLaminas());
+        return cambios;
+    }
+
+    private void agregarCambio(List<String> cambios, String campo, Object anterior, Object nuevo) {
+        if (!Objects.equals(anterior, nuevo)) {
+            cambios.add(campo + ": " + anterior + " -> " + nuevo);
+        }
     }
 
     private ConflictoException nombreRepetido(String nombre) {

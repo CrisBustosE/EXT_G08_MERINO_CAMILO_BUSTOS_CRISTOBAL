@@ -1,0 +1,377 @@
+{
+  "info": {
+    "name": "EXT Gestión de Álbumes - Historial",
+    "description": "Pruebas del historial de cambios. Ejecutar en orden con Run collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "H-01 Crear álbum",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"albumId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Prueba Historial\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"CARTA\",\n  \"totalLaminas\": 20\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "H-02 Modificar álbum",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Prueba Historial\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"HOLOGRAFICA\",\n  \"totalLaminas\": 30\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "H-03 Modificar sin cambiar datos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}"
+          ]
+        },
+        "description": "No debe agregar un registro al historial.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Prueba Historial\",\n  \"fechaLanzamiento\": \"2026-06-01\",\n  \"tipoLaminas\": \"HOLOGRAFICA\",\n  \"totalLaminas\": 30\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "H-04 Historial del álbum",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Tiene 2 registros, el más reciente primero\", function () { var j = pm.response.json(); pm.expect(j.map(function (c) { return c.accion; })).to.eql([\"MODIFICAR\", \"CREAR\"]); });",
+              "pm.test(\"Muestra el valor anterior y el nuevo\", function () { var j = pm.response.json(); pm.expect(j[0].detalle).to.eql(\"tipoLaminas: CARTA -> HOLOGRAFICA; totalLaminas: 20 -> 30\"); });",
+              "pm.test(\"Incluye la fecha del cambio\", function () { var j = pm.response.json(); pm.expect(j[0].fecha).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/historial?entidad=ALBUM&entidadId={{albumId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "historial"
+          ],
+          "query": [
+            {
+              "key": "entidad",
+              "value": "ALBUM"
+            },
+            {
+              "key": "entidadId",
+              "value": "{{albumId}}"
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "H-05 Eliminar álbum",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "albumes",
+            "{{albumId}}"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "H-06 El historial se conserva al eliminar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Registra la eliminación\", function () { var j = pm.response.json(); pm.expect(j.map(function (c) { return c.accion; })).to.eql([\"ELIMINAR\", \"MODIFICAR\", \"CREAR\"]); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/historial?entidad=ALBUM&entidadId={{albumId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "historial"
+          ],
+          "query": [
+            {
+              "key": "entidad",
+              "value": "ALBUM"
+            },
+            {
+              "key": "entidadId",
+              "value": "{{albumId}}"
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "H-07 Historial completo, sin filtros",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Incluye los cambios del álbum\", function () { var j = pm.response.json(); pm.expect(j.length).to.be.at.least(3); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/historial",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "historial"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "H-08 Entidad inexistente en el filtro",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"El mensaje indica qué corregir\", function () { var j = pm.response.json(); pm.expect(j.mensaje).to.eql(\"El parámetro 'entidad' solo acepta: [ALBUM, LAMINA]\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/historial?entidad=CROMO",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "historial"
+          ],
+          "query": [
+            {
+              "key": "entidad",
+              "value": "CROMO"
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "H-09 Letras en el id del filtro",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código de estado es 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"El mensaje indica qué corregir\", function () { var j = pm.response.json(); pm.expect(j.mensaje).to.eql(\"El parámetro 'entidadId' solo acepta números\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/historial?entidadId=abc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "historial"
+          ],
+          "query": [
+            {
+              "key": "entidadId",
+              "value": "abc"
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "albumId",
+      "value": ""
+    }
+  ]
+}

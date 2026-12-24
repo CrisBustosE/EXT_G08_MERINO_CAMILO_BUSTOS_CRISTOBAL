@@ -10,8 +10,10 @@ import org.springframework.web.multipart.MultipartFile;
 import cl.ipss.gestion_album.dto.FotoArchivo;
 import cl.ipss.gestion_album.exception.DatosInvalidosException;
 import cl.ipss.gestion_album.exception.RecursoNoEncontradoException;
+import cl.ipss.gestion_album.model.AccionHistorial;
 import cl.ipss.gestion_album.model.FotoLamina;
 import cl.ipss.gestion_album.model.Lamina;
+import cl.ipss.gestion_album.model.TipoEntidad;
 import cl.ipss.gestion_album.repository.AlbumRepository;
 import cl.ipss.gestion_album.repository.LaminaRepository;
 
@@ -28,10 +30,13 @@ public class FotoLaminaService {
 
     private final AlbumRepository albumRepository;
     private final LaminaRepository laminaRepository;
+    private final HistorialService historialService;
 
-    public FotoLaminaService(AlbumRepository albumRepository, LaminaRepository laminaRepository) {
+    public FotoLaminaService(AlbumRepository albumRepository, LaminaRepository laminaRepository,
+                             HistorialService historialService) {
         this.albumRepository = albumRepository;
         this.laminaRepository = laminaRepository;
+        this.historialService = historialService;
     }
 
     /** Guarda la foto de una lámina. Si ya tenía una, la reemplaza. */
@@ -42,8 +47,10 @@ public class FotoLaminaService {
         String tipoContenido = detectarTipo(contenido);
 
         FotoLamina foto = lamina.getFoto();
+        String detalle = "foto: reemplazada";
         if (foto == null) {
             foto = new FotoLamina();
+            detalle = "foto: agregada";
         }
         foto.setContenido(contenido);
         foto.setTipoContenido(tipoContenido);
@@ -51,6 +58,8 @@ public class FotoLaminaService {
         // La foto se guarda junto con la lámina (cascade)
         lamina.setFoto(foto);
         laminaRepository.save(lamina);
+        historialService.registrar(TipoEntidad.LAMINA, laminaId, AccionHistorial.MODIFICAR,
+                detalle + " (" + tipoContenido + ")");
     }
 
     /** Devuelve la foto de una lámina. Responde 404 si la lámina no tiene. */
